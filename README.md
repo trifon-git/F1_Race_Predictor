@@ -106,6 +106,35 @@ race, about 60 in total)
   Plackett-Luce model whose temperature is fitted on recent held-out races.
   That's what makes the probabilities honest.
 
+## Experiment: RaceBERT (transformer)
+
+`f1predictor/bert.py` trains a BERT-style transformer encoder from scratch on
+race data. Each race is a "sentence" and each driver a "token" (their pre-race
+features), so self-attention lets every prediction depend on the rest of the
+field. Like BERT it is first pre-trained by masking 15% of drivers and
+reconstructing their features, then fine-tuned with a listwise ranking loss.
+
+Same walk-forward backtest, 2022–2026, after qualifying (all models retrained
+every 6 races):
+
+| Model | Rank corr. ↑ | Mean pos. error ↓ | Winner hit ↑ | Podium hits ↑ | Top-10 hits ↑ | Winner log-loss ↓ |
+|---|---|---|---|---|---|---|
+| current ensemble | 0.680 | 3.25 | 58% | 66% | 80% | 1.254 |
+| RaceBERT | 0.669 | 3.36 | 44% | 59% | 79% | 1.598 |
+| RaceBERT + ensemble | 0.680 | 3.24 | 55% | 64% | 80% | 1.300 |
+
+**Verdict:** RaceBERT learns real signal but doesn't beat the simpler
+ensemble, and blending it in doesn't help either, so the app keeps the
+ensemble. With ~280 races of training data a transformer overfits easily:
+driver/team ID embeddings made it worse and were switched off, and smaller
+models with early stopping did best. It's worth re-testing as more seasons
+accumulate. To run it:
+
+```bash
+pip install -r requirements-bert.txt
+python -m f1predictor backtest --model bert --retrain-every 6 --modes post_quali
+```
+
 ## Project layout
 
 ```
@@ -116,6 +145,7 @@ f1predictor/
   features.py             leak-free feature builder
   model.py                ensemble, probability calibration, simulation
   backtest.py             walk-forward evaluation + baselines
+  bert.py                 RaceBERT transformer experiment (optional, needs torch)
   pipeline.py             predict_race() used by CLI and app
   __main__.py             CLI
 reports/                  backtest outputs

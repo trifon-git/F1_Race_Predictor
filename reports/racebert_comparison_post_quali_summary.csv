@@ -1,0 +1,4 @@
+method,races,spearman,mae,winner,podium_hits,top10_hits,winner_logloss,podium_brier
+hybrid,115,0.6801,3.239,0.5478,0.6435,0.8,1.2997,0.0708
+current model,115,0.6799,3.2456,0.5826,0.658,0.7948,1.2543,0.0678
+RaceBERT,115,0.6689,3.356,0.4435,0.5884,0.7913,1.5982,0.0791

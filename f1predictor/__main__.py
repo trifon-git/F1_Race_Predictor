@@ -4,6 +4,7 @@
   python -m f1predictor predict                # next race (auto mode)
   python -m f1predictor predict --season 2026 --round 5 --mode pre_quali
   python -m f1predictor backtest --seasons 2024 2025 2026
+  python -m f1predictor backtest --model bert --retrain-every 6 --modes post_quali
 """
 from __future__ import annotations
 
@@ -58,15 +59,22 @@ def cmd_backtest(args):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     pd.set_option("display.width", 200)
+    make_model, suffix = None, ""
+    if args.model != "ensemble":
+        from functools import partial
+        from .bert import BertRacePredictor   # needs: pip install -r requirements-bert.txt
+        make_model = partial(BertRacePredictor, hybrid=args.model == "hybrid")
+        suffix = f"_{args.model}"
     for mode in args.modes:
-        metrics, preds = run_backtest(feats, args.seasons, mode)
+        metrics, preds = run_backtest(feats, args.seasons, mode, make_model=make_model,
+                                      retrain_every=args.retrain_every)
         s = summarise(metrics)
         print(f"\n=== {mode} ({', '.join(map(str, args.seasons))}) ===")
         print(s.round(3).to_string())
-        metrics.to_csv(out / f"backtest_{mode}_races.csv", index=False)
+        metrics.to_csv(out / f"backtest_{mode}{suffix}_races.csv", index=False)
         preds[["raceId", "season", "driverId", "pred_order", "order", "p_win", "p_podium",
-               "p_points"]].to_csv(out / f"backtest_{mode}_predictions.csv", index=False)
-        s.round(4).to_csv(out / f"backtest_{mode}_summary.csv")
+               "p_points"]].to_csv(out / f"backtest_{mode}{suffix}_predictions.csv", index=False)
+        s.round(4).to_csv(out / f"backtest_{mode}{suffix}_summary.csv")
 
 
 def main(argv=None):
@@ -90,6 +98,10 @@ def main(argv=None):
     b.add_argument("--modes", nargs="+", default=["post_quali", "pre_quali"],
                    choices=["post_quali", "pre_quali"])
     b.add_argument("--out", default="reports")
+    b.add_argument("--model", choices=["ensemble", "bert", "hybrid"], default="ensemble",
+                   help="ensemble = the production model; bert/hybrid = RaceBERT experiment")
+    b.add_argument("--retrain-every", type=int, default=1,
+                   help="retrain after this many races (RaceBERT is slow: try 6)")
     b.add_argument("--update", action="store_true")
     b.add_argument("--no-weather", action="store_true")
     b.set_defaults(func=cmd_backtest)

@@ -49,7 +49,8 @@ def baseline_orders(g: pd.DataFrame, mode: str) -> dict[str, np.ndarray]:
 
 
 def run_backtest(features: pd.DataFrame, seasons: list[int], mode: str = "post_quali",
-                 retrain_every: int = 1, min_train_seasons: int = 3) -> tuple[pd.DataFrame, pd.DataFrame]:
+                 retrain_every: int = 1, min_train_seasons: int = 3,
+                 make_model=None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Returns (per-race metrics incl. baselines, per-driver predictions)."""
     df = features.dropna(subset=["order"]).sort_values(["date", "raceId"])
     test_races = df[df["season"].isin(seasons)]["raceId"].drop_duplicates().tolist()
@@ -61,7 +62,7 @@ def run_backtest(features: pd.DataFrame, seasons: list[int], mode: str = "post_q
         if train["season"].nunique() < min_train_seasons:
             continue
         if model is None or i % retrain_every == 0:
-            model = RacePredictor(mode=mode).fit(train)
+            model = (make_model or RacePredictor)(mode=mode).fit(train)
         # shuffle rows: results are stored in finishing order, and a baseline
         # that breaks ties by row order would otherwise peek at the answer
         test = df[df["raceId"] == rid].sample(frac=1, random_state=i)

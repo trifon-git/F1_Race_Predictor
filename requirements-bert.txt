@@ -1,0 +1,4 @@
+# Optional: RaceBERT experiment (f1predictor/bert.py). CPU wheels are enough:
+#   pip install -r requirements-bert.txt --extra-index-url https://download.pytorch.org/whl/cpu
+-r requirements.txt
+torch>=2.2

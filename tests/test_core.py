@@ -134,3 +134,15 @@ def test_race_start_handles_missing_time():
     for t in (None, float("nan"), ""):
         start = race_start_utc(pd.Series({"date": pd.Timestamp("2014-03-16"), "time": t}))
         assert start == pd.Timestamp("2014-03-16 14:00", tz="UTC")
+
+
+def test_racebert_learns_skill(feats):
+    torch = pytest.importorskip("torch")
+    from f1predictor.bert import BertConfig, BertRacePredictor
+    cfg = BertConfig(n_seeds=1, pretrain_epochs=3, finetune_epochs=15, early_stop_races=0)
+    train = feats[feats["season"] < 2022]
+    test = feats[feats["season"] == 2022]
+    model = BertRacePredictor(mode="post_quali", cfg=cfg).fit(train)
+    pred = model.predict(test, n_sims=1000)
+    rho = np.mean([race_metrics(g)["spearman"] for _, g in pred.groupby("raceId")])
+    assert rho > 0.5
