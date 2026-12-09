@@ -1,0 +1,8 @@
+.git
+.github
+data/f1db
+data/cache
+data/models
+__pycache__
+*.pyc
+tests
