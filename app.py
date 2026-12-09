@@ -1,72 +1,139 @@
-import streamlit as st
+"""Streamlit front end:  streamlit run app.py"""
+from __future__ import annotations
+
+from pathlib import Path
+
 import pandas as pd
-from data_fetcher import get_last_n_races_results, get_next_race_info
-from feature_engineering import FeatureEngineer
-from model_trainer import ModelTrainer
+import streamlit as st
 
-st.title("🏁 F1 Simple Race Predictor")
+from f1predictor.data import load_data
+from f1predictor.pipeline import predict_race
 
-n_races = st.number_input("🔢 How many past races should the model use?", min_value=1, max_value=10, value=5)
+st.set_page_config(page_title="F1 Race Predictor", page_icon="🏁", layout="wide")
+REPORTS = Path(__file__).parent / "reports"
 
-if st.button(f"Fetch Last {n_races} Race Results"):
-    race_results = get_last_n_races_results(n_races)
 
-    if not race_results.empty:
-        st.session_state['race_results'] = race_results
-        st.success("✅ Race results fetched!")
-        st.dataframe(race_results)
+@st.cache_resource(ttl=3600, show_spinner="Loading F1 data…")
+def get_data(refresh_token: int):
+    return load_data(update=refresh_token > 0)
 
-        unique_circuits = race_results['CircuitName'].unique()
-        st.info(f"ℹ️ Using results from **{len(unique_circuits)} different circuits**.")
-    else:
-        st.error("❌ No race results found.")
 
-if 'race_results' in st.session_state:
-    fe = FeatureEngineer(n_races=n_races)
+@st.cache_data(ttl=3600, show_spinner="Training model and simulating the race…")
+def get_prediction(_data, commit: str, season: int, rnd: int, mode: str, weather: bool):
+    p = predict_race(_data, season, rnd, mode, fetch_weather=weather)
+    return p.race, p.mode, p.table, p.weather, p.trained_on, p.model.feature_importance()
 
+
+if "refresh" not in st.session_state:
+    st.session_state.refresh = 0
+
+data = get_data(st.session_state.refresh)
+
+st.title("🏁 F1 Race Predictor")
+st.caption(
+    "Gradient-boosted + linear ensemble trained on every race since 2014 "
+    "(F1DB results, qualifying, practice, sprints) with Open-Meteo race-day weather. "
+    "Probabilities come from 20,000 simulated races."
+)
+
+# ------------------------------------------------------------------ sidebar
+races = data.races.copy()
+nxt = data.next_race()
+with st.sidebar:
+    st.header("Race")
+    seasons = sorted(races["season"].unique(), reverse=True)
+    default_season = int(nxt["season"]) if nxt is not None else int(seasons[0])
+    season = st.selectbox("Season", seasons, index=seasons.index(default_season))
+    sr = races[races["season"] == season]
+    labels = [f"R{r.round} · {r.name.replace('Formula 1 ', '')}" for r in sr.itertuples()]
+    default_idx = 0
+    if nxt is not None and nxt["season"] == season:
+        default_idx = int((sr["round"] == nxt["round"]).to_numpy().argmax())
+    choice = st.selectbox("Grand Prix", range(len(sr)), index=default_idx, format_func=lambda i: labels[i])
+    race = sr.iloc[choice]
+    has_quali = (data.quali["raceId"] == race["raceId"]).any()
+    modes = ["post_quali", "pre_quali"] if has_quali else ["pre_quali"]
+    mode = st.radio("Prediction stage", modes,
+                    format_func=lambda m: "After qualifying" if m == "post_quali" else "Before qualifying")
+    use_weather = st.checkbox("Use weather (Open-Meteo)", value=True)
+    if st.button("🔄 Pull latest data"):
+        st.session_state.refresh += 1
+        st.cache_resource.clear()
+        st.cache_data.clear()
+        st.rerun()
+    st.caption(f"F1DB snapshot {data.commit[:8]}")
+
+tab_pred, tab_acc = st.tabs(["Prediction", "Backtest accuracy"])
+
+# --------------------------------------------------------------- prediction
+with tab_pred:
     try:
-        features, labels = fe.prepare_features(st.session_state['race_results'])
-        st.session_state['features'] = features
-        st.session_state['labels'] = labels
-    except Exception as e:
-        st.error(f"❌ Error preparing features: {e}")
+        race_s, mode_used, table, weather, trained_on, importance = get_prediction(
+            data, data.commit, int(race["season"]), int(race["round"]), mode, use_weather)
+    except Exception as e:  # surface data problems instead of crashing the app
+        st.error(f"Couldn't produce a prediction: {e}")
+        st.stop()
 
-    if st.button("Train Model"):
-        trainer = ModelTrainer()
+    st.subheader(f"{race_s['name']}")
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Date", str(pd.Timestamp(race_s["date"]).date()))
+    c2.metric("Circuit", race_s["circuitName"] or race_s["circuitId"])
+    c3.metric("Stage", "After qualifying" if mode_used == "post_quali" else "Before qualifying")
+    c4.metric("Training races", trained_on)
 
-        try:
-            X = st.session_state['features']
-            y = st.session_state['labels']
+    if weather:
+        w1, w2, w3, w4 = st.columns(4)
+        w1.metric("Rain in race window", f"{weather.get('rain_mm', 0):.1f} mm")
+        if "rain_prob" in weather:
+            w2.metric("Max rain probability", f"{weather['rain_prob']:.0f}%")
+        if "air_temp" in weather:
+            w3.metric("Air temp", f"{weather['air_temp']:.0f} °C")
+        if "wind_kmh" in weather:
+            w4.metric("Wind", f"{weather['wind_kmh']:.0f} km/h")
+        st.caption(f"Weather source: {weather.get('source', 'archive')}")
+    elif use_weather:
+        st.caption("No weather available for this race yet (forecasts start ~15 days out).")
 
-            trainer.train(X, y)
-            st.session_state['trainer'] = trainer
-            st.success("✅ Model trained successfully!")
-        except Exception as e:
-            st.error(f"❌ Error during training: {e}")
+    show = table.drop(columns="driverId").rename(columns={
+        "pred_order": "Pred", "driver": "Driver", "team": "Team", "grid": "Grid",
+        "p_win": "Win", "p_podium": "Podium", "p_points": "Points", "exp_pos": "Exp. pos",
+        "actual": "Actual",
+    })
+    st.dataframe(
+        show, hide_index=True, width="stretch", height=35 * (len(show) + 1) + 3,
+        column_config={
+            "Win": st.column_config.ProgressColumn("Win", format="percent", min_value=0, max_value=1),
+            "Podium": st.column_config.ProgressColumn("Podium", format="percent", min_value=0, max_value=1),
+            "Points": st.column_config.ProgressColumn("Points", format="percent", min_value=0, max_value=1),
+            "Exp. pos": st.column_config.NumberColumn(format="%.1f"),
+        },
+    )
+    if "actual" in table:
+        from f1predictor.backtest import race_metrics
+        m = race_metrics(table.rename(columns={"actual": "order"}).assign(
+            order=lambda d: d["order"].astype(float)))
+        st.info(
+            f"This race has already happened; the model was trained only on earlier races. "
+            f"Rank correlation {m['spearman']:.2f} · mean position error {m['mae']:.1f} · "
+            f"podium hits {m['podium_hits'] * 3:.0f}/3 · top-10 hits {m['top10_hits'] * 10:.0f}/10"
+        )
+    with st.expander("What drives the model"):
+        st.bar_chart(importance.head(15))
 
-    if 'trainer' in st.session_state and st.button("Predict Next Race"):
-        next_race = get_next_race_info()
-
-        if next_race is not None and 'EventName' in next_race:
-            race_name = next_race['EventName']
-            st.subheader(f"🏎️ Predictions for: {race_name}")
-            st.info(f"🔮 Predicting race results for **{race_name}**!")
-        else:
-            st.subheader("🏎️ Predictions for: (Unknown Upcoming Race)")
-            st.warning("⚠️ Next race information is missing.")
-
-        try:
-            prediction_features = fe.prepare_prediction_features(st.session_state['race_results'])
-            preds = st.session_state['trainer'].predict(prediction_features)
-
-            drivers = st.session_state['race_results']['DriverId'].unique()
-            prediction_df = pd.DataFrame({
-                'Driver': drivers,
-                'Predicted Finish Position': preds
-            }).sort_values('Predicted Finish Position')
-
-            st.write("### 🏁 Predicted Race Results")
-            st.dataframe(prediction_df)
-
-        except Exception as e:
-            st.error(f"❌ Error during prediction: {e}")
+# ---------------------------------------------------------------- accuracy
+with tab_acc:
+    st.write(
+        "Walk-forward backtest: every race of 2022–2026 was predicted by a model trained "
+        "only on the races before it, then compared with the real result and with simple baselines."
+    )
+    for m, label in (("post_quali", "After qualifying"), ("pre_quali", "Before qualifying")):
+        f = REPORTS / f"backtest_{m}_summary.csv"
+        if f.exists():
+            st.markdown(f"**{label}**")
+            st.dataframe(pd.read_csv(f).rename(columns={
+                "method": "Method", "races": "Races", "spearman": "Rank corr.", "mae": "Mean pos. error",
+                "winner": "Winner hit", "podium_hits": "Podium hits", "top10_hits": "Top-10 hits",
+                "winner_logloss": "Winner log-loss", "podium_brier": "Podium Brier",
+            }), hide_index=True, width="stretch")
+    if not (REPORTS / "backtest_post_quali_summary.csv").exists():
+        st.info("Run `python -m f1predictor backtest` to generate the accuracy report.")

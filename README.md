@@ -1,25 +1,132 @@
 # 🏎️ F1 Race Predictor
 
-[![Made with Python](https://img.shields.io/badge/Made%20with-Python-1f425f.svg)](https://www.python.org/)
+Predicts the finishing order of a Formula 1 Grand Prix, with calibrated
+**win / podium / points probabilities** for every driver. Works before
+qualifying (form + practice pace) and after qualifying (adds the real grid).
 
-A machine learning-powered Formula 1 race prediction app built with Streamlit.
+**Live demo:** [Hugging Face Spaces](https://huggingface.co/spaces/Tryfonas/F1_Race_Predictor)
 
-✅ Powered by live data from [FastF1](https://docs.fastf1.dev)  
-✅ Predicts upcoming race results based on recent driver performances  
-✅ Future-proof (no deprecated Ergast API)
-
----
-
-## 🚀 Live Demo
-
-**Live on [Hugging Face Spaces](https://huggingface.co/spaces/Tryfonas/F1_Race_Predictor)!**
-
----
-
-## ⚡ Quick Start
-
-Install dependencies and run the app locally:
+## Quick start
 
 ```bash
 pip install -r requirements.txt
-streamlit run app.py
+python -m f1predictor update        # first run: downloads data (~15 s) and caches weather
+python -m f1predictor predict       # next race on the calendar
+streamlit run app.py                # web app
+```
+
+More CLI examples:
+
+```bash
+python -m f1predictor predict --season 2026 --round 23                 # a past race, out-of-sample
+python -m f1predictor predict --season 2026 --round 23 --mode pre_quali
+python -m f1predictor backtest --seasons 2024 2025 2026                # re-run the accuracy report
+python -m pytest -q                                                    # offline tests (pip install -r requirements-dev.txt)
+```
+
+## How accurate is it?
+
+Every race from **2022 to 2026 (115 races)** was predicted by a model trained
+only on the races before it (walk-forward, no peeking), then scored against
+the real result and against simple baselines. Full per-race numbers are in
+[`reports/`](reports/).
+
+**After qualifying**
+
+| Method | Races | Rank corr. ↑ | Mean pos. error ↓ | Winner hit ↑ | Podium hits ↑ | Top-10 hits ↑ | Winner log-loss ↓ | Podium Brier ↓ |
+|---|---|---|---|---|---|---|---|---|
+| **model** | 115 | 0.680 | 3.24 | 55% | 67% | 80% | 1.234 | 0.068 |
+| quali order | 115 | 0.658 | 3.37 | 58% | 64% | 78% | – | – |
+| grid order | 115 | 0.633 | 3.48 | 57% | 66% | 77% | – | – |
+| championship order | 115 | 0.613 | 3.78 | 47% | 57% | 76% | – | – |
+| recent form (last 3) | 115 | 0.595 | 3.85 | 43% | 55% | 75% | – | – |
+| practice pace | 115 | 0.552 | 4.12 | 42% | 50% | 73% | – | – |
+
+**Before qualifying**
+
+| Method | Races | Rank corr. ↑ | Mean pos. error ↓ | Winner hit ↑ | Podium hits ↑ | Top-10 hits ↑ | Winner log-loss ↓ | Podium Brier ↓ |
+|---|---|---|---|---|---|---|---|---|
+| **model** | 115 | 0.633 | 3.62 | 45% | 55% | 77% | 1.471 | 0.081 |
+| championship order | 115 | 0.606 | 3.81 | 46% | 56% | 76% | – | – |
+| recent form (last 3) | 115 | 0.595 | 3.85 | 43% | 55% | 75% | – | – |
+| practice pace | 115 | 0.551 | 4.13 | 37% | 50% | 73% | – | – |
+
+How to read it:
+
+* **Rank corr.** is the Spearman correlation between predicted and actual
+  finishing order (1 = perfect). The model beats starting on the grid order
+  by about 0.05 and cuts the average position error from 3.5 to 3.2 places.
+* **Winner hit**: F1 winners mostly start from pole, so "pole wins" is a tough
+  baseline; the model matches it within noise (55% vs 58%) while being much
+  better on the rest of the order. Picking the winner before qualifying lands
+  45% of the time.
+* **Probabilities are calibrated.** When the model says 20–30% podium chance,
+  it happened 21% of the time; for ~60% podium it happened 66%; drivers given
+  ~88% to score points did so 89% of the time. Winner log-loss 1.23 compares
+  with 3.0 for a uniform guess.
+* F1 has a lot of irreducible randomness (crashes, safety cars, strategy), so
+  no model gets close to a perfect order. Season-by-season the model was
+  ahead of qualifying order in every one of the five seasons on rank
+  correlation and position error.
+
+## What goes into a prediction
+
+**Data**
+
+* [F1DB](https://github.com/f1db/f1db): open database updated hours after each
+  session. Race results, starting grids (with penalties), qualifying lap
+  times, all practice sessions, sprints, retirements and the full calendar
+  including next season. Kept as a sparse git checkout in `data/f1db`.
+* [Open-Meteo](https://open-meteo.com): race-window rain, temperature and wind
+  from the historical archive for past races and the 16-day forecast for the
+  next race. Cached in `data/weather_history.csv`. No API keys needed.
+
+**Features** (all computed strictly from information available before the
+race, about 60 in total)
+
+* Driver form: short and long exponentially weighted finishing position,
+  qualifying position and gap to pole, points, positions gained, retirements,
+  head-to-head against the team-mate, championship share, circuit-specific
+  over/under-performance, wet-weather over/under-performance.
+* Team form: same idea at constructor level (car pace), with the history
+  discounted at regulation resets (2014, 2017, 2022, 2026).
+* This weekend: practice pace (gap to fastest), team's best practice gap,
+  sprint result, qualifying position and gap, grid slot, grid penalty, pit-lane
+  start.
+* Track: street circuit, how much grid order has historically mattered there,
+  typical retirement rate, laps; weather.
+
+**Model**
+
+* Ridge regression + a shallow LightGBM (Huber loss, monotone constraints so a
+  worse grid slot can never improve the prediction) + a small grid/championship
+  prior, blended per race. Older seasons are down-weighted.
+* 20,000 Monte-Carlo races per prediction: each driver can retire (base rate
+  tuned by circuit and team reliability), the rest are ordered with a
+  Plackett-Luce model whose temperature is fitted on recent held-out races.
+  That's what makes the probabilities honest.
+
+## Project layout
+
+```
+app.py                    Streamlit app (prediction + accuracy tabs)
+f1predictor/
+  data.py                 F1DB download + parsing to tables
+  weather.py              Open-Meteo archive + forecast
+  features.py             leak-free feature builder
+  model.py                ensemble, probability calibration, simulation
+  backtest.py             walk-forward evaluation + baselines
+  pipeline.py             predict_race() used by CLI and app
+  __main__.py             CLI
+reports/                  backtest outputs
+tests/                    offline tests on synthetic data
+```
+
+## Notes
+
+* The published backtest numbers above were produced without weather
+  features (the environment they were generated in couldn't reach
+  Open-Meteo). Weather is fetched automatically wherever it's reachable; run
+  `python -m f1predictor backtest` to regenerate the report with it.
+* Data is refreshed with `python -m f1predictor update` or the
+  "Pull latest data" button in the app.

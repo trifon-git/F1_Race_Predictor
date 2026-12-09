@@ -1,0 +1,7 @@
+method,races,spearman,mae,winner,podium_hits,top10_hits,winner_logloss,podium_brier
+model,115,0.6805,3.2371,0.5478,0.6696,0.7965,1.2342,0.0677
+quali order,115,0.6582,3.3703,0.5826,0.6406,0.7809,,
+grid order,115,0.6329,3.4781,0.5739,0.658,0.7696,,
+championship order,115,0.6128,3.7801,0.4696,0.571,0.7565,,
+recent form (last 3),115,0.5948,3.8473,0.4261,0.5478,0.7461,,
+practice pace,115,0.5521,4.1207,0.4174,0.4986,0.7287,,
