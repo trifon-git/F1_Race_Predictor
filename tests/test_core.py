@@ -128,3 +128,9 @@ def test_weather_summary():
     assert w["rain_mm"] == pytest.approx(3.5)
     assert w["rain_hours"] == 3
     assert w["air_temp"] == pytest.approx(20)
+
+
+def test_race_start_handles_missing_time():
+    for t in (None, float("nan"), ""):
+        start = race_start_utc(pd.Series({"date": pd.Timestamp("2014-03-16"), "time": t}))
+        assert start == pd.Timestamp("2014-03-16 14:00", tz="UTC")

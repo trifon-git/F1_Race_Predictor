@@ -31,7 +31,9 @@ _session.headers["User-Agent"] = "f1-race-predictor"
 
 
 def race_start_utc(race: pd.Series) -> pd.Timestamp:
-    t = race.get("time") or "14:00"  # F1DB times are UTC; default if unknown
+    t = race.get("time")
+    if not isinstance(t, str) or ":" not in t:
+        t = "14:00"  # F1DB times are UTC; unknown (None/NaN) -> typical afternoon start
     return pd.Timestamp(f"{pd.Timestamp(race['date']).date()} {t}", tz="UTC")
 
 
@@ -128,6 +130,8 @@ def update_history(races: pd.DataFrame, max_requests: int = 1000) -> pd.DataFram
     if new:
         hist = pd.concat([hist, pd.DataFrame(new)], ignore_index=True)
         hist = hist.reindex(columns=COLUMNS).sort_values("raceId")
+        for c in COLUMNS[1:-1]:
+            hist[c] = pd.to_numeric(hist[c], errors="coerce")
         hist.to_csv(config.WEATHER_CSV, index=False, float_format="%.2f")
         log.info("Cached weather for %d new races", len(new))
     return hist
