@@ -3,6 +3,7 @@ name: Deploy to Hugging Face Space
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 concurrency:
@@ -10,7 +11,46 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check-token:
+    # On PRs: confirm HF_TOKEN works and can write to the Space, without deploying.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_SPACE: ${{ vars.HF_SPACE || 'Tryfonas/F1_Race_Predictor' }}
+    steps:
+      - name: Verify Hugging Face token
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::Repository secret HF_TOKEN is missing"; exit 1
+          fi
+          resp=$(curl -sf -H "Authorization: Bearer $HF_TOKEN" https://huggingface.co/api/whoami-v2) \
+            || { echo "::error::Hugging Face rejected HF_TOKEN"; exit 1; }
+          echo "$resp" | python3 -c '
+          import json, os, sys
+          d = json.load(sys.stdin)
+          tok = d.get("auth", {}).get("accessToken", {})
+          role = tok.get("role")
+          space = os.environ["HF_SPACE"]
+          owners = {d.get("name")} | {o.get("name") for o in d.get("orgs", [])}
+          print("Token user:", d.get("name"), "role:", role)
+          ok = role == "write" or (role == "fineGrained" and any(
+              "repo.write" in s.get("permissions", []) and
+              (s.get("entity", {}).get("name") in (space, space.split("/")[0]))
+              for s in tok.get("fineGrained", {}).get("scoped", [])))
+          if space.split("/")[0] not in owners:
+              sys.exit(f"::error::Token user cannot own {space}")
+          if not ok:
+              sys.exit(f"::error::Token role {role} cannot push to {space}; use a Write token")
+          print(f"OK: token can push to {space}")
+          '
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $HF_TOKEN" \
+            "https://huggingface.co/api/spaces/$HF_SPACE")
+          echo "Space lookup: HTTP $code"
+          [ "$code" = 200 ] || { echo "::error::Space $HF_SPACE not found"; exit 1; }
+
   deploy:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     env:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
