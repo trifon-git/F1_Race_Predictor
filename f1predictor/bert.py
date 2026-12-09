@@ -248,6 +248,19 @@ class RaceBERT:
         return out / len(self.members)
 
 
+    @torch.no_grad()
+    def embed(self, df: pd.DataFrame) -> np.ndarray:
+        """Contextual driver embeddings (encoder output), averaged over members."""
+        df = df.reset_index(drop=True)
+        out = np.zeros((len(df), self.cfg.d_model))
+        for net, b in self.members:
+            T, rows = b.tensors(df, with_target=False)
+            h = net.encode(T["x"], T["miss"], T["drv"], T["team"], T["pad"]).numpy()
+            valid = rows >= 0
+            out[rows[valid]] += h[valid]
+        return out / len(self.members)
+
+
 @dataclass
 class BertRacePredictor(RacePredictor):
     """RaceBERT scores, optionally blended with the main ensemble ("hybrid")."""

@@ -128,7 +128,18 @@ ensemble, and blending it in doesn't help either, so the app keeps the
 ensemble. With ~280 races of training data a transformer overfits easily:
 driver/team ID embeddings made it worse and were switched off, and smaller
 models with early stopping did best. It's worth re-testing as more seasons
-accumulate. To run it:
+accumulate.
+**Smarter hybrids.** I also tried feeding RaceBERT's score into the LightGBM
+model, using its race-context embeddings as extra features, and a stacker that
+learns how much to trust each part. Every season was predicted from earlier
+seasons only. All of them land within ±0.003 rank correlation of the current
+ensemble, which is well inside the noise (paired standard error ≈ 0.003); the
+learned stacker gives RaceBERT a weight of 0–0.2. Details:
+`reports/hybrid_comparison_*_summary.csv` and `experiments/`. The most
+promising next input is bookmaker odds, but no free historical F1 odds source
+was found.
+
+To run it:
 
 ```bash
 pip install -r requirements-bert.txt

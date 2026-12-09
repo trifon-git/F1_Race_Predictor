@@ -1,0 +1,8 @@
+method,races,spearman,mae,winner,podium_hits,top10_hits
+simple 50/50 hybrid,115,0.6826,3.2405,0.5304,0.6435,0.7948
+C: BERT embeddings as GBM features,115,0.6806,3.246,0.5565,0.6493,0.7991
+B: learned stacker,115,0.6805,3.2646,0.513,0.6609,0.7913
+current (fixed blend),115,0.6802,3.2517,0.5739,0.658,0.7974
+"A0: control (GBM refit, no BERT)",115,0.6802,3.2488,0.5565,0.6493,0.7991
+A: BERT score as GBM feature,115,0.6796,3.2366,0.5652,0.6522,0.7991
+RaceBERT,115,0.6658,3.3748,0.4435,0.6116,0.7904
