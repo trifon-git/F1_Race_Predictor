@@ -1,0 +1,33 @@
+/root/xf/sim_backtest.py:22: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  ST['deg_mean'] = ST[[f'deg_{c}' for c in DRY]].mean(1)
+laps 319444 races with stats 147 unmapped drivers 0
+tune races 20 test races 115 test with lap data 111
+tune thr=0.3 start=0.5 sd=0.6: spearman 0.675 winner 0.50 ll 1.510
+tune thr=0.3 start=0.5 sd=1.0: spearman 0.675 winner 0.50 ll 1.604
+tune thr=0.3 start=0.5 sd=1.5: spearman 0.671 winner 0.50 ll 1.804
+tune thr=0.3 start=1.5 sd=0.6: spearman 0.675 winner 0.50 ll 1.515
+tune thr=0.3 start=1.5 sd=1.0: spearman 0.676 winner 0.50 ll 1.601
+tune thr=0.3 start=1.5 sd=1.5: spearman 0.671 winner 0.55 ll 1.809
+tune thr=0.6 start=0.5 sd=0.6: spearman 0.675 winner 0.50 ll 1.500
+tune thr=0.6 start=0.5 sd=1.0: spearman 0.674 winner 0.50 ll 1.588
+tune thr=0.6 start=0.5 sd=1.5: spearman 0.673 winner 0.55 ll 1.788
+tune thr=0.6 start=1.5 sd=0.6: spearman 0.675 winner 0.50 ll 1.508
+tune thr=0.6 start=1.5 sd=1.0: spearman 0.675 winner 0.50 ll 1.587
+tune thr=0.6 start=1.5 sd=1.5: spearman 0.671 winner 0.55 ll 1.796
+tune thr=1.0 start=0.5 sd=0.6: spearman 0.677 winner 0.50 ll 1.497
+tune thr=1.0 start=0.5 sd=1.0: spearman 0.678 winner 0.55 ll 1.602
+tune thr=1.0 start=0.5 sd=1.5: spearman 0.674 winner 0.55 ll 1.757
+tune thr=1.0 start=1.5 sd=0.6: spearman 0.678 winner 0.50 ll 1.666
+tune thr=1.0 start=1.5 sd=1.0: spearman 0.678 winner 0.50 ll 1.608
+tune thr=1.0 start=1.5 sd=1.5: spearman 0.676 winner 0.55 ll 1.795
+tune thr=1.5 start=0.5 sd=0.6: spearman 0.677 winner 0.50 ll 1.462
+tune thr=1.5 start=0.5 sd=1.0: spearman 0.675 winner 0.50 ll 1.606
+tune thr=1.5 start=0.5 sd=1.5: spearman 0.678 winner 0.55 ll 1.712
+tune thr=1.5 start=1.5 sd=0.6: spearman 0.679 winner 0.55 ll 1.510
+tune thr=1.5 start=1.5 sd=1.0: spearman 0.676 winner 0.55 ll 1.614
+tune thr=1.5 start=1.5 sd=1.5: spearman 0.676 winner 0.55 ll 1.786
+chosen (np.float64(0.6036070175110748), 1.5, 0.5, 0.6)
+sim 24 spearman 0.6827 winner 0.478 podium 0.661 logloss 1.314 brier 0.0706
+sim_temp 21 spearman 0.6828 winner 0.487 podium 0.664 logloss 1.318 brier 0.0706
+sim_temp_weekenddeg 24 spearman 0.6834 winner 0.504 podium 0.664 logloss 1.320 brier 0.0707
+sim_no_longruns 22 spearman 0.6819 winner 0.504 podium 0.661 logloss 1.310 brier 0.0707
