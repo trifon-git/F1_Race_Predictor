@@ -1,0 +1,51 @@
+1113:Verstappen=0.305 Norris=0.295 Piastri=0.03 Russell=0.225 Hamilton=0.17 Leclerc=0.006 Other=0.015
+1116:Verstappen=0.285 Norris=0.53 Piastri=0.135 Hamilton=0.006 Russell=0.045 Leclerc=0.011 Sainz=0.006 Other=0.014
+1117:Verstappen=0.057 Piastri=0.13 Hamilton=0.048 Russell=0.086 Norris=0.64 Leclerc=0.055 Sainz=0.029 Perez=0.006 Other=0.011
+1118:Norris=0.023 Leclerc=0.485 Piastri=0.275 Verstappen=0.08 Sainz=0.065 Hamilton=0.024 Russell=0.043 Perez=0.062 Other=0.013
+1119:Norris=0.56 Piastri=0.07 Leclerc=0.032 Sainz=0.012 Verstappen=0.26 Hamilton=0.115 Russell=0.046 Perez=0.005 Alonso=0.012 Albon=0.004 Other=0.007
+1120:Norris=0.265 Piastri=0.07 Verstappen=0.53 Leclerc=0.11 Hamilton=0.011 Russell=0.016 Sainz=0.106 Perez=0.034 Other=0.051
+1121:Norris=0.265 Leclerc=0.155 Verstappen=0.19 Sainz=0.325 Piastri=0.025 Russell=0.025 Hamilton=0.044 Perez=0.008 Other=0.017
+1122:Norris=0.64 Leclerc=0.165 Verstappen=0.055 Piastri=0.055 Hamilton=0.015 Russell=0.092 Perez=0.233 Other=0.135
+1123:Norris=0.065 Verstappen=0.12 Leclerc=0.265 Sainz=0.281 Piastri=0.032 Hamilton=0.049 Russell=0.223 Perez=0.003 Other=0.044
+1124:Norris=0.24 Verstappen=0.25 Piastri=0.075 Russell=0.35 Hamilton=0.033 Leclerc=0.048 Sainz=0.023 Perez=0.004 Other=0.015
+1125:Verstappen=0.14 Norris=0.575 Leclerc=0.014 Piastri=0.18 Russell=0.022 Hamilton=0.011 Sainz=0.085 Perez=0.005 Other=0.024
+1126:Verstappen=0.25 Hamilton=0.059 Leclerc=0.054 Russell=0.059 Norris=0.385 Piastri=0.19 Alonso=0.004 Gasly=0.007 Doohan=0.003 Tsunoda=0.007 Hadjar=0.004 Albon=0.011 Sainz=0.018 Lawson=0.004
+1127:Norris=0.27 Verstappen=0.075 Piastri=0.49 Russell=0.085 Leclerc=0.025 Hamilton=0.077 Other=0.003 Antonelli=0.009 Sainz=0.002 Tsunoda=0.003 Albon=0.002 Gasly=0.002 Hulkenberg=0.003 Stroll=0.002 Doohan=0.002 Ocon=0.002
+1128:Norris=0.435 Piastri=0.245 Verstappen=0.29 Leclerc=0.023 Russel=0.035 Hamilton=0.009 Tsunoda=0.002 Antonelli=0.006 Lawson=0.003 Albon=0.002 Alonso=0.002 Ocon=0.003
+1129:Norris=0.14 Piastri=0.7 Verstappen=0.034 Russell=0.072 Hamilton=0.006 Leclerc=0.057 Antonelli=0.013 Gasly=0.013 Bearman=0.002 Other=0.002
+1130:Verstappen=0.4 Tsunoda=0.004 Hamilton=0.011 Leclerc=0.018 Russell=0.061 Antonelli=0.009 Norris=0.07 Piastri=0.445 Stroll=0.002 Gasly=0.007 Ocon=0.002 Hülkenberg=0.002 Bortoleto=0.002 Albon=0.002 Sainz=0.003 Lawson=0.002 Other=0.02
+1131:Norris=0.375 Piastri=0.165 Leclerc=0.018 Hamilton=0.015 Verstappen=0.37 Antonelli=0.046 Russell=0.036 Alonso=0.003 Gasly=0.003 Tsunoda=0.002 Albon=0.004 Sainz=0.011 Other=0.002
+1132:Verstappen=0.18 Tsunoda=0.002 Leclerc=0.009 Hamilton=0.003 Russell=0.035 Antonelli=0.003 Norris=0.11 Piastri=0.645 Alonso=0.005 Stroll=0.003 Gasly=0.006 Albon=0.004 Sainz=0.003 Ocon=0.002 Bearman=0.002 Hülkenberg=0.002 Bortoleto=0.002 Lawson=0.002 Hadjar=0.002 Other=0.004
+1133:Norris=0.575 Piastri=0.115 Leclerc=0.235 Hamilton=0.021 Verstappen=0.059 Antonelli=0.002 Russell=0.003 Alonso=0.002 Hadjar=0.021 Tsunoda=0.002 Albon=0.002 Sainz=0.002
+1134:Norris=0.295 Piastri=0.565 Leclerc=0.013 Hamilton=0.017 Verstappen=0.105 Antonelli=0.004 Russell=0.024
+1135:Piastri=0.325 Norris=0.075 Verstappen=0.345 Leclerc=0.011 Hamilton=0.018 Russell=0.228 Antonelli=0.017 Tsunoda=0.013 Hadjar=0.002 Albon=0.002 Alonso=0.003 Gasly=0.002 Lawson=0.005 Bearman=0.002 Stroll=0.003 Colapinto=0.02 Ocon=0.002 Hulkenberg=0.003 Bortoleto=0.002
+1136:Piastri=0.185 Norris=0.685 Verstappen=0.038 Russell=0.009 Leclerc=0.073 Antonelli=0.003 Hamilton=0.015 Alonso=0.003 Sainz=0.002 Lawson=0.002 Bortoleto=0.003
+1137:Piastri=0.315 Norris=0.195 Verstappen=0.35 Russell=0.036 Leclerc=0.026 Hamilton=0.065 Antonelli=0.006 Alonso=0.002 Tsunoda=0.003 Hulkenberg=0.002 Hadjar=0.004 Sainz=0.002 Albon=0.005 Gasly=0.005 Bearman=0.003 Lawson=0.004 Ocon=0.002 Stroll=0.002 Bortoleto=0.005
+1138:Piastri=0.385 Norris=0.415 Verstappen=0.145 Hamilton=0.007 Leclerc=0.038 Russell=0.016 Antonelli=0.002 Tsunoda=0.002 Gasly=0.003 Hulkenberg=0.002 Lawson=0.002 Hadjar=0.004 Alonso=0.002 Sainz=0.002 Albon=0.002 Stroll=0.002 Bortoleto=0.002 Bearman=0.002 Colapinto=0.002 Ocon=0.003
+1139:Piastri=0.495 Norris=0.295 Verstappen=0.015 Hamilton=0.005 Alonso=0.017 Leclerc=0.17 Russell=0.026 Antonelli=0.003 Hadjar=0.002 Stroll=0.004
+1140:Piastri=0.615 Norris=0.32 Verstappen=0.065 Leclerc=0.005 Russell=0.017 Hamilton=0.007 Antonelli=0.002 Alonso=0.006 Hadjar=0.002 Sainz=0.002 Albon=0.002 Ocon=0.002
+1141:Piastri=0.26 Norris=0.375 Verstappen=0.305 Leclerc=0.045 Russell=0.011 Hamilton=0.007 Antonelli=0.007 Alonso=0.002 Tsunoda=0.003 Hadjar=0.002 Sainz=0.002 Albon=0.002 Hulkenberg=0.002 Bortoleto=0.004 Colapinto=0.002 Ocon=0.002
+1142:Piastri=0.085 Norris=0.14 Verstappen=0.665 Leclerc=0.022 Russell=0.028 Hamilton=0.011 Antonelli=0.022 Tsunoda=0.007 Lawson=0.011 Hadjar=0.003 Sainz=0.028
+1143:Piastri=0.135 Norris=0.045 Verstappen=0.435 Leclerc=0.005 Russell=0.374 Hamilton=0.007 Antonelli=0.008 Stroll=0.002
+1144:Piastri=0.044 Norris=0.265 Verstappen=0.63 Leclerc=0.028 Russell=0.034 Hamilton=0.01 Antonelli=0.005 Alonso=0.006 Tsunoda=0.003 Lawson=0.003 Sainz=0.002 Albon=0.004 Bearman=0.007
+1145:Piastri=0.015 Norris=0.64 Verstappen=0.125 Leclerc=0.165 Russell=0.022 Hamilton=0.056 Antonelli=0.004 Hadjar=0.003
+1146:Doohan=0.003 Gasly=0.004 Alonso=0.004 Stroll=0.002 Leclerc=0.028 Hamilton=0.002 Ocon=0.002 Bearman=0.008 Bortoleto=0.002 Hulkenberg=0.002 Norris=0.715 Piastri=0.105 Antonelli=0.096 Russell=0.021 Hadjar=0.005 Verstappen=0.02 Lawson=0.004 Colapinto=0.002
+1147:Gasly=0.01 Alonso=0.006 Leclerc=0.014 Hamilton=0.01 Ocon=0.002 Bearman=0.013 Bortoleto=0.006 Hulkenberg=0.01 Norris=0.455 Piastri=0.04 Antonelli=0.008 Russell=0.085 Hadjar=0.01 Tsunoda=0.002 Verstappen=0.395 Lawson=0.013 Albon=0.002 Sainz=0.016 Colapinto=0.009
+1148:Alonso=0.002 Norris=0.245 Piastri=0.605 Antonelli=0.004 Russell=0.02 Verstappen=0.145
+1149:Alonso=0.002 Leclerc=0.003 Norris=0.21 Piastri=0.07 Russell=0.012 Verstappen=0.715 Albon=0.009
+1150:Verstappen=0.015 Hadjar=0.03 Hamilton=0.018 Leclerc=0.065 Norris=0.02 Piastri=0.035 Russell=0.705 Antonelli=0.122 Lawson=0.002
+1151:Leclerc=0.07 Norris=0.003 Antonelli=0.27 Verstappen=0.007 Hamilton=0.09 Piastri=0.011 Russell=0.58
+1152:Leclerc=0.064 Norris=0.014 Antonelli=0.545 Verstappen=0.005 Hamilton=0.019 Piastri=0.034 Russell=0.335
+1153:Gasly=0.003 Alonso=0.004 Leclerc=0.141 Norris=0.1 Antonelli=0.36 Verstappen=0.276 Colapinto=0.003 Hulkenberg=0.002 Hamilton=0.029 Piastri=0.043 Russell=0.07
+1154:Leclerc=0.017 Norris=0.115 Antonelli=0.305 Verstappen=0.037 Hamilton=0.05 Piastri=0.05 Russell=0.435 Lindblad=0.002 Hadjar=0.004
+1155:Leclerc=0.055 Norris=0.006 Antonelli=0.575 Verstappen=0.265 Hamilton=0.09 Piastri=0.005 Russell=0.007 Hadjar=0.005
+1156:Gasly=0.002 Leclerc=0.005 Norris=0.03 Antonelli=0.235 Verstappen=0.03 Hamilton=0.149 Piastri=0.007 Russell=0.565 Hadjar=0.004
+1157:Leclerc=0.158 Norris=0.02 Antonelli=0.275 Verstappen=0.052 Hamilton=0.14 Piastri=0.009 Russell=0.385 Hadjar=0.003
+1158:Leclerc=0.073 Norris=0.011 Antonelli=0.665 Verstappen=0.021 Hamilton=0.135 Bearman=0.002 Piastri=0.007 Russell=0.09 Lindblad=0.002 Hadjar=0.004
+1159:Leclerc=0.028 Norris=0.013 Antonelli=0.67 Verstappen=0.174 Hamilton=0.034 Piastri=0.008 Russell=0.085
+1160:Leclerc=0.285 Norris=0.342 Antonelli=0.115 Verstappen=0.028 Hamilton=0.185 Piastri=0.053 Russell=0.019 Hadjar=0.002
+1161:Gasly=0.002 Alonso=0.006 Leclerc=0.04 Norris=0.365 Antonelli=0.245 Verstappen=0.023 Colapinto=0.002 Sainz=0.002 Hamilton=0.049 Piastri=0.036 Russell=0.285 Lindblad=0.002 Lawson=0.006 Stroll=0.003
+1162:Gasly=0.06 Leclerc=0.165 Norris=0.034 Antonelli=0.035 Verstappen=0.055 Colapinto=0.005 Sainz=0.002 Hamilton=0.125 Piastri=0.047 Russell=0.515 Lindblad=0.005 Lawson=0.004
+1163:Leclerc=0.034 Norris=0.355 Antonelli=0.395 Verstappen=0.115 Hamilton=0.065 Piastri=0.015 Russell=0.043 Lindblad=0.004 Lawson=0.005
+1164:Gasly=0.003 Leclerc=0.073 Norris=0.036 Antonelli=0.125 Verstappen=0.045 Colapinto=0.004 Hamilton=0.028 Piastri=0.045 Russell=0.67 Hadjar=0.014
+1166:Alonso=0.004 Leclerc=0.125 Norris=0.021 Antonelli=0.075 Verstappen=0.655 Sainz=0.004 Hamilton=0.145 Piastri=0.007 Russell=0.005 Hadjar=0.003
