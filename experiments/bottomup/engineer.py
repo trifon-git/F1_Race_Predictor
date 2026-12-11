@@ -287,5 +287,5 @@ if __name__ == "__main__":
     rep = build(season, rnd)
     path = sys.argv[3] if len(sys.argv) > 3 else os.path.join(RB.ROOT, "data", "engineer", f"{season}_{rnd:02d}.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    json.dump(rep, open(path, "w"), indent=1, default=float)
+    json.dump(rep, open(path, "w"), separators=(",", ":"), default=float)
     print("wrote", path)
