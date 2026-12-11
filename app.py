@@ -63,7 +63,7 @@ with st.sidebar:
         st.rerun()
     st.caption(f"F1DB snapshot {data.commit[:8]}")
 
-tab_pred, tab_acc = st.tabs(["Prediction", "Backtest accuracy"])
+tab_pred, tab_eng, tab_acc = st.tabs(["Prediction", "Race engineer", "Backtest accuracy"])
 
 # --------------------------------------------------------------- prediction
 with tab_pred:
@@ -119,6 +119,11 @@ with tab_pred:
         )
     with st.expander("What drives the model"):
         st.bar_chart(importance.head(15))
+
+# ----------------------------------------------------------- race engineer
+with tab_eng:
+    from f1predictor.engineer_view import render_engineer
+    render_engineer(int(race["season"]), int(race["round"]))
 
 # ---------------------------------------------------------------- accuracy
 with tab_acc:
